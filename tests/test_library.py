@@ -345,6 +345,52 @@ class MutatedLibraryTests(unittest.TestCase):
         _, errors = self.mutate("missing-prompt", mutate)
         self.assertTrue(any("prompt file not found" in error for error in errors), msg=errors)
 
+    def test_missing_challenge_id_reports_schema_error(self) -> None:
+        def mutate(root: Path) -> None:
+            self.edit_manifest(
+                root,
+                "challenges/loopback/challenge.json",
+                lambda doc: doc.pop("id"),
+            )
+
+        _, errors = self.mutate("missing-challenge-id", mutate)
+        self.assertTrue(any("id: is required" in error for error in errors), msg=errors)
+
+    def test_missing_challenge_version_reports_schema_error(self) -> None:
+        def mutate(root: Path) -> None:
+            self.edit_manifest(
+                root,
+                "challenges/loopback/challenge.json",
+                lambda doc: doc.pop("version"),
+            )
+
+        _, errors = self.mutate("missing-challenge-version", mutate)
+        self.assertTrue(any("version: is required" in error for error in errors), msg=errors)
+
+    def test_non_string_challenge_id_reports_schema_error(self) -> None:
+        def mutate(root: Path) -> None:
+            self.edit_manifest(
+                root,
+                "challenges/loopback/challenge.json",
+                lambda doc: doc.update(id=42),
+            )
+
+        _, errors = self.mutate("non-string-challenge-id", mutate)
+        self.assertTrue(any("id: expected type string" in error for error in errors), msg=errors)
+
+    def test_duplicate_valid_challenge_version_is_still_rejected(self) -> None:
+        def mutate(root: Path) -> None:
+            current_dir = root / "challenges" / "loopback"
+            archive_dir = current_dir / "versions" / "1.0.1"
+            archive_dir.mkdir(parents=True)
+            (archive_dir / "prompt.md").write_bytes((current_dir / "prompt.md").read_bytes())
+            (archive_dir / "challenge.json").write_bytes(
+                (current_dir / "challenge.json").read_bytes()
+            )
+
+        _, errors = self.mutate("duplicate-challenge-version", mutate)
+        self.assertTrue(any("duplicate challenge" in error for error in errors), msg=errors)
+
     def test_evaluator_hash_mismatch_is_rejected(self) -> None:
         def mutate(root: Path) -> None:
             evaluator = root / "challenges" / "windline" / "evaluator" / "evaluate.mjs"
@@ -842,6 +888,20 @@ class CommandLineTests(unittest.TestCase):
         result = self.run_validator()
         self.assertEqual(result.returncode, 0, msg=result.stderr)
         self.assertIn("OK: challenge library is valid", result.stdout)
+
+    def test_cli_missing_challenge_id_reports_error_without_traceback(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="oneshot-lib-cli-missing-id-") as temp:
+            root = Path(temp)
+            seed_library(root)
+            path = root / "challenges" / "loopback" / "challenge.json"
+            document = json.loads(path.read_text(encoding="utf-8"))
+            document.pop("id")
+            write_json(path, document)
+            result = self.run_validator("--library-dir", str(root))
+            self.assertEqual(result.returncode, 1, msg=result.stderr)
+            self.assertIn("id: is required", result.stderr)
+            self.assertNotIn("Traceback", result.stdout + result.stderr)
+            self.assertNotIn("KeyError", result.stdout + result.stderr)
 
     def test_cli_reports_deterministic_errors_for_broken_library(self) -> None:
         with tempfile.TemporaryDirectory(prefix="oneshot-lib-cli-") as temp:
