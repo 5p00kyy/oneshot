@@ -18,6 +18,7 @@ The project follows Semantic Versioning.
 ### Fixed
 
 - Publish each release's curated `CHANGELOG.md` section instead of GitHub's generic contributor rollup.
+- Refuse to install to an ancestor of the bundled skill (such as the repository root) instead of deleting the checkout.
 
 ## [1.2.0] - 2026-08-22
 
