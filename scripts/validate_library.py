@@ -911,7 +911,13 @@ def collect_challenges(library: Path) -> tuple[dict[tuple[str, str], tuple[Path,
             errors.append(str(exc))
             continue
         errors.extend(validate_challenge(library, manifest_path, document))
-        if isinstance(document, dict) and SEMVER_RE.match(str(document.get("version", ""))):
+        if (
+            isinstance(document, dict)
+            and isinstance(document.get("id"), str)
+            and document.get("id")
+            and isinstance(document.get("version"), str)
+            and SEMVER_RE.match(document["version"])
+        ):
             key = (document["id"], document["version"])
             if key in by_version:
                 errors.append(f"{manifest_path}: duplicate challenge {key[0]} v{key[1]}")
