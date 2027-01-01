@@ -17,6 +17,8 @@ The project follows Semantic Versioning.
 
 ### Fixed
 
+- Centre the no-artifact line vertically in its box on result pages with no artifacts, instead of leaving it at the top under the panel bar.
+- Show a line inside the artifact preview box on result pages with no artifacts, instead of a bare missing-file evidence screenshot.
 - Report a challenge manifest with a missing `id` as a schema error instead of crashing with a traceback.
 - Reject non-`YYYY-MM-DD` date values such as `20260101` and week dates in library manifests.
 - Publish each release's curated `CHANGELOG.md` section instead of GitHub's generic contributor rollup.
