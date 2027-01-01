@@ -168,6 +168,52 @@ for (const required of [
   if (!clientBundle.includes(required)) problems.push(`sandbox client bundle lacks enforcement marker: ${required}`);
 }
 
+// 5. A result with no artifacts must not borrow an evidence screenshot as
+// its card picture on the results list. The card shows text instead, and no
+// evidence file from such a result is embedded in the built list page.
+try {
+  const resultsHtml = readFileSync(join(DIST, "results/index.html"), "utf-8");
+  for (const entry of readdirSync(LIBRARY_RESULTS, { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue;
+    const manifest = JSON.parse(
+      readFileSync(join(LIBRARY_RESULTS, entry.name, "result.json"), "utf-8"),
+    );
+    if (Array.isArray(manifest.artifacts) && manifest.artifacts.length > 0) continue;
+    if (!resultsHtml.includes("No artifact was produced in this attempt."))
+      problems.push(`results/index.html: no-artifact result ${entry.name} lacks the no-artifact text`);
+    for (const item of Array.isArray(manifest.evidence) ? manifest.evidence : []) {
+      if (typeof item.location !== "string") continue;
+      try {
+        const bytes = readFileSync(join(LIBRARY_RESULTS, entry.name, item.location));
+        // An empty file encodes to "", and includes("") is true for every
+        // page, so it can never prove embedding.
+        if (bytes.length === 0) continue;
+        const embedded = bytes.toString("base64");
+        if (resultsHtml.includes(embedded))
+          problems.push(`results/index.html: embeds evidence ${item.location} from no-artifact result ${entry.name}`);
+      } catch {
+        // A missing evidence file is reported by the library validator.
+      }
+    }
+    // The detail page is unchanged by the card fix: a no-artifact result
+    // still shows its screenshot there, even though the card does not.
+    try {
+      const detailHtml = readFileSync(join(DIST, `results/${manifest.id}/index.html`), "utf-8");
+      for (const item of Array.isArray(manifest.evidence) ? manifest.evidence : []) {
+        if (item.kind !== "screenshot" || typeof item.location !== "string") continue;
+        const bytes = readFileSync(join(LIBRARY_RESULTS, entry.name, item.location));
+        if (bytes.length === 0) continue;
+        if (!detailHtml.includes(bytes.toString("base64")))
+          problems.push(`results/${manifest.id}/index.html: detail page lost evidence screenshot ${item.location}`);
+      }
+    } catch {
+      problems.push(`cannot verify detail page for no-artifact result ${entry.name}`);
+    }
+  }
+} catch (error) {
+  problems.push(`cannot verify no-artifact results list cards: ${String(error)}`);
+}
+
 if (htmlFiles === 0) {
   problems.push("no HTML files found in dist; did the build run?");
 }

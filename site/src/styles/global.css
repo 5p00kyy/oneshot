@@ -345,7 +345,7 @@ strong { font-weight: 700; }
   text-decoration: none;
 }
 .result-card-preview img { width: 100%; height: 100%; object-fit: contain; }
-.result-card-preview span { color: var(--faint); font-family: var(--mono); font-size: 0.7rem; text-transform: uppercase; }
+.result-card-preview span { color: var(--ink); font-family: var(--mono); font-size: 1rem; line-height: 1.5; text-align: center; padding: 1rem; }
 .result-card-body { display: flex; flex: 1; flex-direction: column; align-items: flex-start; }
 .result-card-topline { display: flex; width: 100%; justify-content: space-between; margin-bottom: 1.8rem; color: var(--faint); }
 .result-challenge { margin-bottom: 0.55rem; }

@@ -24,6 +24,7 @@ The project follows Semantic Versioning.
 - Publish each release's curated `CHANGELOG.md` section instead of GitHub's generic contributor rollup.
 - Refuse to install to an ancestor of the bundled skill (such as the repository root) instead of deleting the checkout.
 - Stack the methodology tables with column labels on narrow screens so every column fits without sideways scrolling.
+- Show "No artifact was produced in this attempt." on the results list for a run with no artifacts, instead of a broken evidence screenshot.
 
 ## [1.2.0] - 2026-08-22
 

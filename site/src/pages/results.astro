@@ -48,7 +48,7 @@ const disputed = results.filter((result) => result.status === "disputed").length
             {results.map((result, index) => (
               <li class="result-card">
                 <a class="result-card-preview" href={withBase(`/results/${result.id}/`)} aria-label={`Open ${result.id}`}>
-                  {result.preview_data_url ? <img src={result.preview_data_url} alt={result.preview_alt} /> : <span>No visual artifact</span>}
+                  {result.card_preview_data_url ? <img src={result.card_preview_data_url} alt={result.preview_alt} /> : result.artifacts.length === 0 ? <span>No artifact was produced in this attempt.</span> : <span>No visual artifact</span>}
                 </a>
                 <div class="result-card-body">
                   <div class="result-card-topline">
