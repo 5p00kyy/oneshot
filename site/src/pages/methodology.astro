@@ -66,13 +66,13 @@ import Base from "../layouts/base.astro";
           prompt merely because both started from one brief.
         </p>
         <div class="table-scroll">
-          <table class="data-table">
+          <table class="data-table data-table--stacked">
             <thead><tr><th scope="col">Tier</th><th scope="col">Purpose</th><th scope="col">Typical budget</th></tr></thead>
             <tbody>
-              <tr><td>T0 atom</td><td>One directly observable capability</td><td>5-15 minutes, one deliverable</td></tr>
-              <tr><td>T1 compact</td><td>One useful artifact, microgame, or narrow repair</td><td>20-30 minutes, one or two deliverables</td></tr>
-              <tr><td>T2 bounded</td><td>Small multi-state workflow or fixture-backed repair</td><td>45-60 minutes, up to four deliverables</td></tr>
-              <tr><td>T3 showcase</td><td>Rich vertical slice or sustained autonomous build</td><td>90-180 minutes, separate board</td></tr>
+              <tr><td data-label="Tier">T0 atom</td><td data-label="Purpose">One directly observable capability</td><td data-label="Typical budget">5-15 minutes, one deliverable</td></tr>
+              <tr><td data-label="Tier">T1 compact</td><td data-label="Purpose">One useful artifact, microgame, or narrow repair</td><td data-label="Typical budget">20-30 minutes, one or two deliverables</td></tr>
+              <tr><td data-label="Tier">T2 bounded</td><td data-label="Purpose">Small multi-state workflow or fixture-backed repair</td><td data-label="Typical budget">45-60 minutes, up to four deliverables</td></tr>
+              <tr><td data-label="Tier">T3 showcase</td><td data-label="Purpose">Rich vertical slice or sustained autonomous build</td><td data-label="Typical budget">90-180 minutes, separate board</td></tr>
             </tbody>
           </table>
         </div>
@@ -108,7 +108,7 @@ import Base from "../layouts/base.astro";
       </div>
       <div class="prose" style="max-width: none;">
         <div class="table-scroll">
-        <table class="data-table">
+        <table class="data-table data-table--stacked">
           <thead>
             <tr>
               <th scope="col">Tier</th>
@@ -118,24 +118,24 @@ import Base from "../layouts/base.astro";
           </thead>
           <tbody>
             <tr>
-              <td><span class="badge quiet">unverified</span></td>
-              <td>The submitter claims the checks passed.</td>
-              <td>Evidence attached for every passing claim; artifacts and checked-in evidence hash-verified.</td>
+              <td data-label="Tier"><span class="badge quiet">unverified</span></td>
+              <td data-label="Meaning">The submitter claims the checks passed.</td>
+              <td data-label="Requirement">Evidence attached for every passing claim; artifacts and checked-in evidence hash-verified.</td>
             </tr>
             <tr>
-              <td><span class="badge accent">verified</span></td>
-              <td>A listed maintainer attestation records that the claim was reviewed or reproduced.</td>
-              <td>Every criterion passes with required evidence, required artifacts are present and hashed, and a review attestation is recorded.</td>
+              <td data-label="Tier"><span class="badge accent">verified</span></td>
+              <td data-label="Meaning">A listed maintainer attestation records that the claim was reviewed or reproduced.</td>
+              <td data-label="Requirement">Every criterion passes with required evidence, required artifacts are present and hashed, and a review attestation is recorded.</td>
             </tr>
             <tr>
-              <td><span class="badge quiet">disputed</span></td>
-              <td>Review found problems with the claim or evidence.</td>
-              <td>Kept public with the dispute noted; never silently deleted.</td>
+              <td data-label="Tier"><span class="badge quiet">disputed</span></td>
+              <td data-label="Meaning">Review found problems with the claim or evidence.</td>
+              <td data-label="Requirement">Kept public with the dispute noted; never silently deleted.</td>
             </tr>
             <tr>
-              <td><span class="badge quiet">withdrawn</span></td>
-              <td>The submitter retracted the result.</td>
-              <td>Manifest retained; claim marked withdrawn.</td>
+              <td data-label="Tier"><span class="badge quiet">withdrawn</span></td>
+              <td data-label="Meaning">The submitter retracted the result.</td>
+              <td data-label="Requirement">Manifest retained; claim marked withdrawn.</td>
             </tr>
           </tbody>
         </table>
