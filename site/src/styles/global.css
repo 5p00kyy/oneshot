@@ -565,7 +565,7 @@ strong { font-weight: 700; }
   .prompt-panel-bar .label { max-width: 18ch; }
   .prompt-panel pre { font-size: 0.82rem; line-height: 1.62; }
   .copy-button, .playable-launch button, .playable-controls button { font-size: 0.68rem; }
-  .data-table { min-width: 38rem; font-size: 0.88rem; }
+  .data-table:not(.data-table--stacked) { min-width: 38rem; font-size: 0.88rem; }
   .data-table th { font-size: 0.62rem; }
   .result-artifact-panel > img { min-height: 18rem; }
   .playable-stage, .playable-frame { min-height: 28rem; }
@@ -620,4 +620,24 @@ strong { font-weight: 700; }
   .hero-register.compact dt { font-size: 0.5rem; }
   .hero-register.compact dd { font-size: 0.78rem; }
   .result-card { padding-top: 2.4rem; }
+}
+
+@media (max-width: 639px) {
+  .data-table--stacked { min-width: 0; border-collapse: separate; border-spacing: 0; }
+  .data-table--stacked thead { display: none; }
+  .data-table--stacked tbody,
+  .data-table--stacked tr,
+  .data-table--stacked td { display: block; }
+  .data-table--stacked tr { border-bottom: 2px solid var(--rule-dark); }
+  .data-table--stacked td { border-bottom: 0; padding: 0.55rem 0.7rem 0.85rem; }
+  .data-table--stacked td::before {
+    display: block;
+    margin-bottom: 0.3rem;
+    color: var(--faint);
+    font-family: var(--mono);
+    font-size: 0.57rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    content: attr(data-label);
+  }
 }
