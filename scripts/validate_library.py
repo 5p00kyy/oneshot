@@ -46,6 +46,7 @@ MAINTAINERS_FILE = "maintainers.json"
 SEMVER_RE = re.compile(r"^[0-9]+\.[0-9]+\.[0-9]+$")
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 URI_RE = re.compile(r"^https?://[^\s]+$")
+DATE_RE = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
 SPDX_LICENSE_ALLOWLIST = frozenset(
     {
         "AGPL-3.0-only", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause",
@@ -267,10 +268,13 @@ class SchemaValidator:
             if URI_RE.match(value) is None:
                 self._fail(errors, where, f"{value!r} is not a valid http(s) URI")
         elif fmt == "date":
-            try:
-                date.fromisoformat(value)
-            except ValueError:
+            if DATE_RE.match(value) is None:
                 self._fail(errors, where, f"{value!r} is not an ISO date (YYYY-MM-DD)")
+            else:
+                try:
+                    date.fromisoformat(value)
+                except ValueError:
+                    self._fail(errors, where, f"{value!r} is not an ISO date (YYYY-MM-DD)")
         elif fmt is not None:
             raise LibraryError(f"{self.source}: unsupported format {fmt!r} at {where or 'root'}")
 
@@ -907,7 +911,13 @@ def collect_challenges(library: Path) -> tuple[dict[tuple[str, str], tuple[Path,
             errors.append(str(exc))
             continue
         errors.extend(validate_challenge(library, manifest_path, document))
-        if isinstance(document, dict) and SEMVER_RE.match(str(document.get("version", ""))):
+        if (
+            isinstance(document, dict)
+            and isinstance(document.get("id"), str)
+            and document.get("id")
+            and isinstance(document.get("version"), str)
+            and SEMVER_RE.match(document["version"])
+        ):
             key = (document["id"], document["version"])
             if key in by_version:
                 errors.append(f"{manifest_path}: duplicate challenge {key[0]} v{key[1]}")
