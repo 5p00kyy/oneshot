@@ -87,6 +87,32 @@ class ValidatorModuleTests(unittest.TestCase):
         )
         self.assertEqual(schema.validate("value"), [])
 
+    def test_date_format_accepts_only_yyyy_mm_dd(self) -> None:
+        schema = validator.SchemaValidator(
+            {"type": "string", "format": "date"}, "test-schema"
+        )
+        for valid in ("2026-01-01", "2024-02-29", "0001-01-01", "9999-12-31"):
+            with self.subTest(valid=valid):
+                self.assertEqual(schema.validate(valid), [])
+        for invalid in (
+            "20260101",
+            "2026-W01-1",
+            "2026-13-01",
+            "2026-02-29",
+            "2026-1-01",
+            "2026-01-1",
+            "26-01-01",
+            "2026/01/01",
+            "2026-01-01T00:00:00",
+            "",
+            " 2026-01-01",
+            "2026-01-01 ",
+        ):
+            with self.subTest(invalid=invalid):
+                errors = schema.validate(invalid)
+                self.assertEqual(len(errors), 1)
+                self.assertIn("is not an ISO date (YYYY-MM-DD)", errors[0])
+
 
 class SeedLibraryTests(unittest.TestCase):
     def test_checked_in_seed_library_is_valid(self) -> None:
