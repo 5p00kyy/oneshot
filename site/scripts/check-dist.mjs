@@ -131,6 +131,27 @@ for (const result of resultManifests) {
   }
 }
 
+// 5. A result with no artifacts must say so inside its artifact panel,
+// not show a missing-file evidence screenshot as a bare preview.
+for (const result of resultManifests) {
+  if (Array.isArray(result.artifacts) && result.artifacts.length > 0) continue;
+  const pageName = `results/${result.id}/index.html`;
+  try {
+    const html = readFileSync(join(DIST, pageName), "utf-8");
+    const panelStart = html.indexOf('class="result-artifact-panel"');
+    const panelEnd = html.indexOf("<aside", panelStart);
+    const panel = panelStart >= 0 && panelEnd > panelStart ? html.slice(panelStart, panelEnd) : "";
+    if (!panel.includes("No artifact was produced in this attempt. There is nothing to play.")) {
+      problems.push(`${pageName}: artifact panel lacks the no-artifact line`);
+    }
+    if (/<img\b/i.test(panel)) {
+      problems.push(`${pageName}: artifact panel shows an image for a result with no artifacts`);
+    }
+  } catch {
+    problems.push(`missing no-artifact result detail page: ${pageName}`);
+  }
+}
+
 const clientScripts = [];
 walk(DIST, (file) => {
   if (file.endsWith(".js")) clientScripts.push(readFileSync(file, "utf-8"));

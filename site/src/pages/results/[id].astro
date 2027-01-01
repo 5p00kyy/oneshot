@@ -39,6 +39,8 @@ const { result } = Astro.props;
               posterDataUrl={result.preview_data_url}
               posterAlt={result.preview_alt}
             />
+          ) : result.artifacts.length === 0 ? (
+            <p class="result-artifact-empty">No artifact was produced in this attempt. There is nothing to play.</p>
           ) : result.preview_data_url ? (
             <img src={result.preview_data_url} alt={result.preview_alt} />
           ) : (
