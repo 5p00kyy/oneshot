@@ -87,8 +87,14 @@ def install(destination: Path, force: bool, dry_run: bool) -> None:
 
     reject_symlink_components(destination)
     destination = destination.expanduser().resolve()
-    if destination == SOURCE.resolve() or SOURCE.resolve() in destination.parents:
+    source = SOURCE.resolve()
+    if destination == source or source in destination.parents:
         fail("Destination cannot be the bundled source directory or a child of it")
+    if destination in source.parents:
+        fail(
+            "Destination cannot be an ancestor of the bundled source directory "
+            f"({destination}); replacing it would delete the source checkout"
+        )
 
     if dry_run:
         state = "replace" if destination.exists() else "create"

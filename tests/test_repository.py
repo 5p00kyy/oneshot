@@ -439,6 +439,36 @@ class RepositoryTests(unittest.TestCase):
             self.assertIn("symbolic link", result.stderr)
             self.assertFalse((outside / "oneshot").exists())
 
+    def test_installer_refuses_ancestor_destination(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="oneshot-install-ancestor-") as temp:
+            copy = Path(temp) / "repo"
+            (copy / "scripts").mkdir(parents=True)
+            shutil.copy2(ROOT / "scripts" / "install_skill.py", copy / "scripts" / "install_skill.py")
+            shutil.copytree(ROOT / "skills" / "oneshot", copy / "skills" / "oneshot")
+            sentinel = copy / "library" / "keep.txt"
+            sentinel.parent.mkdir()
+            sentinel.write_text("keep me\n", encoding="utf-8")
+            for destination in (copy, copy / "skills"):
+                with self.subTest(destination=str(destination)):
+                    result = subprocess.run(
+                        [
+                            PYTHON,
+                            str(copy / "scripts" / "install_skill.py"),
+                            "--destination",
+                            str(destination),
+                            "--skip-validation",
+                            "--force",
+                        ],
+                        cwd=copy,
+                        text=True,
+                        capture_output=True,
+                        check=False,
+                    )
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertIn("ancestor", result.stderr)
+                    self.assertTrue(sentinel.is_file())
+                    self.assertTrue((copy / "skills" / "oneshot" / "SKILL.md").is_file())
+
     def test_installer_defaults_and_backward_compatible_aliases(self) -> None:
         with tempfile.TemporaryDirectory(prefix="oneshot-install-targets-") as temp:
             project = Path(temp)

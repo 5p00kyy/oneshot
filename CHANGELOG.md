@@ -20,6 +20,7 @@ The project follows Semantic Versioning.
 - Report a challenge manifest with a missing `id` as a schema error instead of crashing with a traceback.
 - Reject non-`YYYY-MM-DD` date values such as `20260101` and week dates in library manifests.
 - Publish each release's curated `CHANGELOG.md` section instead of GitHub's generic contributor rollup.
+- Refuse to install to an ancestor of the bundled skill (such as the repository root) instead of deleting the checkout.
 
 ## [1.2.0] - 2026-08-22
 
