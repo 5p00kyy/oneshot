@@ -492,6 +492,40 @@ class RepositoryTests(unittest.TestCase):
                     )
                     self.assertIn(str(expected), result.stdout)
 
+    def test_results_without_artifacts_get_no_screenshot_preview(self) -> None:
+        library = (ROOT / "site" / "src" / "lib" / "library.ts").read_text(
+            encoding="utf-8"
+        )
+        # Only the results-list card may withhold a screenshot preview when
+        # the result produced no artifact. The detail page keeps the shared
+        # preview_data_url exactly as before, so the card gets its own field.
+        self.assertIn("card_preview_data_url: string | null;", library)
+        self.assertIn("card_preview_data_url,", library)
+        self.assertIn("if (artifacts.length > 0) card_preview_data_url = preview_data_url;", library)
+        # The shared preview itself is no longer gated on artifacts.
+        self.assertIn("} else if (screenshot) {", library)
+        self.assertNotIn("} else if (screenshot && artifacts.length > 0) {", library)
+        results_page = (ROOT / "site" / "src" / "pages" / "results.astro").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("result.card_preview_data_url", results_page)
+        self.assertIn("No artifact was produced in this attempt.", results_page)
+        # The no-artifact sentence is only true when artifacts is empty;
+        # a result with artifacts but no picture keeps the generic line.
+        self.assertIn("result.artifacts.length === 0", results_page)
+        self.assertIn("No visual artifact", results_page)
+        detail_page = (
+            ROOT / "site" / "src" / "pages" / "results" / "[id].astro"
+        ).read_text(encoding="utf-8")
+        self.assertIn("result.preview_data_url", detail_page)
+        self.assertNotIn("card_preview_data_url", detail_page)
+        check_dist = (ROOT / "site" / "scripts" / "check-dist.mjs").read_text(
+            encoding="utf-8"
+        )
+        # An empty evidence file base64-encodes to "", and includes("") is
+        # true for every page, so zero-length evidence must be skipped.
+        self.assertIn("bytes.length === 0", check_dist)
+
     def test_repository_scripts_remain_executable(self) -> None:
         executable_paths = (
             ROOT / "scripts" / "install_skill.py",
