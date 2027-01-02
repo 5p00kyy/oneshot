@@ -169,6 +169,7 @@ export interface ResultView {
   wall_clock_minutes: number | null;
   output_files: number | null;
   preview_data_url: string | null;
+  card_preview_data_url: string | null;
   interactive_document_base64: string | null;
   preview_alt: string;
   repository_url: string;
@@ -320,6 +321,7 @@ export function loadResults(): ResultView[] {
     const evidence = Array.isArray(doc.evidence) ? doc.evidence : [];
     const criterionOutcomes = Array.isArray(doc.criterion_outcomes) ? doc.criterion_outcomes : [];
     let preview_data_url: string | null = null;
+    let card_preview_data_url: string | null = null;
     let interactive_document_base64: string | null = null;
     const htmlArtifact = artifacts.find((item: any) => item.kind === "html");
     const svgArtifact = artifacts.find((item: any) => item.kind === "svg");
@@ -335,6 +337,10 @@ export function loadResults(): ResultView[] {
       const mime = extension === "jpg" || extension === "jpeg" ? "image/jpeg" : extension === "webp" ? "image/webp" : "image/png";
       preview_data_url = `data:${mime};base64,${bytes.toString("base64")}`;
     }
+    // The results-list card only: a screenshot from a run with no artifacts
+    // is evidence of the missing artifact, not a picture of one. Detail
+    // pages keep preview_data_url as before.
+    if (artifacts.length > 0) card_preview_data_url = preview_data_url;
     if (htmlArtifact) {
       const bytes = readCheckedFile(resultBase, htmlArtifact.path, `result ${dir}.artifact.interactive`);
       interactive_document_base64 = bytes.toString("base64");
@@ -373,6 +379,7 @@ export function loadResults(): ResultView[] {
       wall_clock_minutes: doc.budget_actual?.wall_clock_minutes ?? null,
       output_files: doc.budget_actual?.output_files ?? null,
       preview_data_url,
+      card_preview_data_url,
       interactive_document_base64,
       preview_alt: `${doc.challenge?.id ?? "OneShot"} artifact preview from ${model}`,
       repository_url: `https://github.com/5p00kyy/oneshot/tree/main/library/results/${encodeURIComponent(dir)}`,
